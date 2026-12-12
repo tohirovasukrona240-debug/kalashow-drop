@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kalashow Drop</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --card-border: #262b36;
+      --text: #f3f5f8;
+      --muted: #9aa2b1;
+      --accent: #ff4d4f;
+      --accent-hover: #ff6668;
+      --success: #22c55e;
+      --badge-bg: rgba(255, 77, 79, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 16px 96px;
+      line-height: 1.45;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .gifts-btn {
+      background: var(--badge-bg);
+      color: #ff8587;
+      border: 1px solid rgba(255, 77, 79, 0.35);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    .progress-box {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: #252a34;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #ff8a4c);
+      transition: width 0.25s ease;
+    }
+
+    .tasks {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.2s ease;
+    }
+
+    .task-card.done {
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .task-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .task-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .task-reward {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fbbf24;
+    }
+
+    .task-btn {
+      flex-shrink: 0;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .task-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .task-btn:active {
+      transform: scale(0.97);
+    }
+
+    .task-card.done .task-btn {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .footer-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 17, 21, 0.94);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--card-border);
+      padding: 12px 16px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .modal h3 {
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .modal-close {
+      width: 100%;
+      background: #262b36;
+      color: var(--text);
+      border: none;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">KALASHOW DROP</div>
+    <button class="gifts-btn" id="giftsBtn" type="button">🎁 ПОДАРКИ</button>
+  </div>
+
+  <p class="subtitle">
+    Выполняй задания от Kalashow и отмечай их здесь. После выполнения нажми кнопку отправки отчёта!
+  </p>
+
+  <div class="progress-box">
+    <div class="progress-top">
+      <span>Выполнено заданий</span>
+      <span id="progressText">0 / 3</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <div class="tasks" id="tasksList"></div>
+
+  <div class="footer-bar">
+    <button class="submit-btn" id="submitBtn" type="button" disabled>
+      Отправить отчёт @kalash0w
+    </button>
+  </div>
+
+  <div class="modal-backdrop" id="giftsModal">
+    <div class="modal">
+      <h3>🎁 Призовой фонд Kalashow</h3>
+      <p>
+        Отмечай выполненные задания и отправляй отчёт в личку <b>@kalash0w</b> — заявки учитываются при розыгрыше дропов и подарков.
+      </p>
+      <button class="modal-close" id="closeModalBtn" type="button">Понятно</button>
+    </div>
+  </div>
+
+  <script>
+    const FRIEND_USERNAME = "kalash0w";
+
+    const TASKS = [
+      {
+        id: "sub_channel",
+        title: "1. Подписка на канал Kalashow",
+        desc: "Зайди в канал и подпишись на обновления.",
+        reward: "Награда: шанс на дроп"
+      },
+      {
+        id: "react_comment",
+        title: "2. Реакция и комментарий под постом",
+        desc: "Оставь реакцию и живой комментарий под последним постом.",
+        reward: "Награда: участие в розыгрыше"
+      },
+      {
+        id: "share_friend",
+        title: "3. Поделись постом или мини-приложением",
+        desc: "Перешли другу или в чат, чтобы больше участников узнали о дропе.",
+        reward: "Награда: бонусный голос"
+      }
+    ];
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const STORAGE_KEY = "kalashow_drop_completed_v1";
+    let completedIds = new Set();
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (Array.isArray(saved)) {
+        completedIds = new Set(saved);
+      }
+    } catch (_) {}
+
+    const tasksListEl = document.getElementById("tasksList");
+    const progressTextEl = document.getElementById("progressText");
+    const progressFillEl = document.getElementById("progressFill");
+    const submitBtnEl = document.getElementById("submitBtn");
+    const giftsModalEl = document.getElementById("giftsModal");
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...completedIds]));
+      } catch (_) {}
+    }
+
+    function updateProgressUI() {
+      const total = TASKS.length;
+      const doneCount = TASKS.filter((t) => completedIds.has(t.id)).length;
+      progressTextEl.textContent = `${doneCount} / ${total}`;
+      progressFillEl.style.width = `${total ? (doneCount / total) * 100 : 0}%`;
+      submitBtnEl.disabled = doneCount === 0;
+      submitBtnEl.textContent =
+        doneCount === total
+          ? `Отправить отчёт @${FRIEND_USERNAME} (все готовы)`
+          : `Отправить отчёт @${FRIEND_USERNAME} (${doneCount}/${total})`;
+    }
+
+    function renderTasks() {
+      tasksListEl.innerHTML = "";
+      TASKS.forEach((task) => {
+        const isDone = completedIds.has(task.id);
+        const card = document.createElement("div");
+        card.className = `task-card${isDone ? " done" : ""}`;
+
+        const info = document.createElement("div");
+        info.className = "task-info";
+
+        const title = document.createElement("div");
+        title.className = "task-title";
+        title.textContent = task.title;
+
+        const desc = document.createElement("div");
+        desc.className = "task-desc";
+        desc.textContent = task.desc;
+
+        const reward = document.createElement("div");
+        reward.className = "task-reward";
+        reward.textContent = task.reward;
+
+        info.append(title, desc, reward);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "task-btn";
+        btn.textContent = isDone ? "Готово ✓" : "Сделано";
+        btn.addEventListener("click", () => {
+          if (completedIds.has(task.id)) {
+            completedIds.delete(task.id);
+          } else {
+            completedIds.add(task.id);
+          }
+          saveProgress();
+          renderTasks();
+          updateProgressUI();
+        });
+
+        card.append(info, btn);
+        tasksListEl.appendChild(card);
+      });
+    }
+
+    function buildReportText() {
+      const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+      const who = user
+        ? `${user.first_name || ""}${user.last_name ? " " + user.last_name : ""}${user.username ? " (@" + user.username + ")" : ""}`.trim()
+        : "Участник";
+
+      const doneTitles = TASKS.filter((t) => completedIds.has(t.id)).map((t) => `• ${t.title}`);
+      return [
+        `Привет, @${FRIEND_USERNAME}! Отчёт по Kalashow Drop:`,
+        `От: ${who}`,
+        `Выполнено (${doneTitles.length}/${TASKS.length}):`,
+        ...doneTitles
+      ].join("\n");
+    }
+
+    submitBtnEl.addEventListener("click", () => {
+      const text = encodeURIComponent(buildReportText());
+      const url = `https://t.me/${FRIEND_USERNAME}?text=${text}`;
+      if (tg && typeof tg.openTelegramLink === "function") {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    });
+
+    document.getElementById("giftsBtn").addEventListener("click", () => {
+      giftsModalEl.classList.add("open");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      giftsModalEl.classList.remove("open");
+    });
+
+    giftsModalEl.addEventListener("click", (e) => {
+      if (e.target === giftsModalEl) {
+        giftsModalEl.classList.remove("open");
+      }
+    });
+
+    renderTasks();
+    updateProgressUI();
+  </script>
+</body>
+</html>
